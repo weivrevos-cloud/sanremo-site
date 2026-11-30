@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Сантехніка KOER — каталог | SanRemo, Одеса</title>
-<meta name="description" content="Каталог сантехніки KOER у салоні SanRemo (Одеса): змішувачі, душові кабіни, інсталяції, унітази, трапи, рушникосушарки. Наявність та консультація за телефоном.">
+<title>Каталог сантехніки KOER та Qtap | SanRemo, Одеса</title>
+<meta name="description" content="Каталог сантехніки KOER та Qtap у салоні SanRemo (Одеса): змішувачі, душові кабіни, унітази, умивальники, інсталяції, трапи, дзеркала. Наявність та консультація за телефоном.">
 <meta name="theme-color" content="#0b1312">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -77,6 +77,9 @@ dialog.product::backdrop{background:rgba(3,8,7,.75);backdrop-filter:blur(4px)}
 .pm .acts{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .pm .acts .btn{padding:12px 20px;font-size:.92rem}
 .pm .hint{font-size:.84rem;color:var(--muted);margin:0 0 22px}
+.pm .desc{font-size:.92rem;color:#cfd9d7;line-height:1.6;margin:0 0 22px}
+.chips.brands-row{padding-top:14px}
+.chips.brands-row + .chips{padding-top:8px}
 .pm table{width:100%;border-collapse:collapse;font-size:.88rem}
 .pm td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}
 .pm td:first-child{color:var(--muted);width:46%;padding-right:12px}
@@ -120,7 +123,7 @@ dialog.product::backdrop{background:rgba(3,8,7,.75);backdrop-filter:blur(4px)}
     <nav class="main" id="nav">
       <ul>
         <li><a href="index.html#catalog">Каталог</a></li>
-        <li><a href="catalog.html" style="color:#fff">Товари KOER</a></li>
+        <li><a href="catalog.html" style="color:#fff">Товари</a></li>
         <li><a href="index.html#about">Про салон</a></li>
         <li><a href="index.html#brands">Бренди</a></li>
         <li><a href="index.html#contacts">Контакти</a></li>
@@ -137,10 +140,9 @@ dialog.product::backdrop{background:rgba(3,8,7,.75);backdrop-filter:blur(4px)}
 <main>
   <div class="page-head">
     <div class="container">
-      <div class="crumbs"><a href="index.html">Головна</a> / Каталог / KOER</div>
-      <p class="eyebrow">Чеська сантехніка</p>
-      <h1>Сантехніка KOER</h1>
-      <p>Змішувачі, душові кабіни, інсталяції, трапи та аксесуари. Оберіть товар — і ми підкажемо наявність, термін поставки та допоможемо з вибором у салоні.</p>
+      <div class="crumbs"><a href="index.html">Головна</a> / Каталог</div>
+      <h1>Каталог сантехніки</h1>
+      <p>Змішувачі, душові кабіни, унітази, умивальники, інсталяції, трапи, дзеркала та аксесуари брендів KOER і Qtap. Оберіть товар — і ми підкажемо наявність, термін поставки та допоможемо з вибором у салоні.</p>
     </div>
   </div>
 
@@ -149,7 +151,7 @@ dialog.product::backdrop{background:rgba(3,8,7,.75);backdrop-filter:blur(4px)}
       <div class="row">
         <label class="search">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-          <input id="q" type="search" placeholder="Пошук: назва або артикул (напр. KR5322)" autocomplete="off">
+          <input id="q" type="search" placeholder="Пошук: назва або артикул (напр. KR5322, QT1001CRM)" autocomplete="off">
         </label>
         <label class="toggle"><input id="avail" type="checkbox" checked><span>Тільки в наявності</span></label>
         <select id="sort" class="sort" aria-label="Сортування">
@@ -159,6 +161,7 @@ dialog.product::backdrop{background:rgba(3,8,7,.75);backdrop-filter:blur(4px)}
           <option value="price-desc" data-price>Спочатку дорожчі</option>
         </select>
       </div>
+      <div class="chips brands-row" id="brands" aria-label="Бренд"></div>
       <div class="chips" id="cats"></div>
       <div class="chips sub" id="kinds"></div>
     </div>
@@ -207,26 +210,37 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const showPrice = PRICE_MODE === 'show';
 const fmt = p => Math.round(p * (1 + MARKUP / 100)).toLocaleString('uk-UA') + ' ₴';
 const priceHtml = (it, cls) => showPrice && it.p ? `<div class="${cls}">${fmt(it.p)}</div>` : `<div class="${cls} ask">Ціну уточнюйте</div>`;
-const shortCat = c => c.replace(' та комплектуючі', '').replace(' та зливна арматура', '').replace(' для ванної кімнати', '');
+const shortCat = c => c;
+const BRANDS = [['KOER', 'data/koer.json'], ['Qtap', 'data/qtap.json']];
 
 let pushed = false;
-let DATA = null, state = {cat: '', kind: '', q: '', avail: true, sort: '', shown: PAGE};
+let DATA = null, state = {brand: '', cat: '', kind: '', q: '', avail: true, sort: '', shown: PAGE};
 
 if (!showPrice) document.querySelectorAll('#sort [data-price]').forEach(o => o.remove());
 $('#y').textContent = new Date().getFullYear();
 
-fetch('data/koer.json').then(r => r.json()).then(d => {
-  DATA = d;
-  d.items.forEach(it => it._s = (it.n + ' ' + it.sku).toLowerCase());
-  if (d.updated) $('#updated').textContent = 'Наявність оновлено: ' + d.updated.split(' ')[0].split('-').reverse().join('.');
+// Каталоги постачальників завантажуються окремо; якщо один не відкрився, показуємо інший
+Promise.allSettled(BRANDS.map(([, url]) => fetch(url, {cache: 'no-cache'}).then(r => { if (!r.ok) throw r.status; return r.json(); }))).then(res => {
+  const ok = res.map((r, i) => r.status === 'fulfilled' ? [BRANDS[i][0], r.value] : null).filter(Boolean);
+  if (!ok.length) throw new Error('no data');
+  const cats = [];
+  ok.forEach(([, d]) => d.categories.forEach(c => { if (!cats.includes(c)) cats.push(c); }));
+  const items = ok.flatMap(([, d]) => d.items);
+  const order = Object.fromEntries(cats.map((c, i) => [c, i]));
+  items.sort((a, b) => (order[a.c] ?? 99) - (order[b.c] ?? 99) || b.a - a.a);
+  items.forEach(it => it._s = (it.n + ' ' + it.sku + ' ' + it.b).toLowerCase());
+  DATA = {categories: cats, items, brands: ok.map(([b]) => b)};
+  const dates = ok.map(([b, d]) => d.updated ? b + ' ' + d.updated.split(' ')[0].split('-').reverse().join('.') : '').filter(Boolean);
+  if (dates.length) $('#updated').textContent = 'Наявність оновлено: ' + dates.join(', ');
   readHash(); render(); openFromHash();
 }).catch(() => { $('#count').textContent = 'Не вдалося завантажити каталог. Зателефонуйте нам: (063) 844-17-94'; });
 
 function filtered(ignoreKind) {
   const q = state.q.trim().toLowerCase();
   return DATA.items.filter(it =>
+    (!state.brand || it.b === state.brand) &&
     (!state.cat || it.c === state.cat) &&
-    (ignoreKind || !state.kind || it.pr['Вид виробу'] === state.kind) &&
+    (ignoreKind || !state.kind || it.k === state.kind) &&
     (!state.avail || it.a) &&
     (!q || q.split(/\s+/).every(w => it._s.includes(w))));
 }
@@ -234,14 +248,19 @@ function filtered(ignoreKind) {
 function render() {
   // Категорії з лічильниками (з урахуванням пошуку і наявності)
   const q = state.q.trim().toLowerCase();
-  const base = DATA.items.filter(it => (!state.avail || it.a) && (!q || q.split(/\s+/).every(w => it._s.includes(w))));
+  const match = it => (!state.avail || it.a) && (!q || q.split(/\s+/).every(w => it._s.includes(w)));
+  const pool = DATA.items.filter(match);
+  const bcnt = {}; pool.forEach(it => bcnt[it.b] = (bcnt[it.b] || 0) + 1);
+  $('#brands').innerHTML = DATA.brands.length > 1 ? `<button class="chip ${state.brand ? '' : 'on'}" data-brand="">Усі бренди<small>${pool.length}</small></button>` +
+    DATA.brands.map(b => `<button class="chip ${state.brand === b ? 'on' : ''}" data-brand="${esc(b)}">${esc(b)}<small>${bcnt[b] || 0}</small></button>`).join('') : '';
+  const base = pool.filter(it => !state.brand || it.b === state.brand);
   const cnt = {}; base.forEach(it => cnt[it.c] = (cnt[it.c] || 0) + 1);
   $('#cats').innerHTML = `<button class="chip ${state.cat ? '' : 'on'}" data-cat="">Усі<small>${base.length}</small></button>` +
     DATA.categories.filter(c => cnt[c]).map(c => `<button class="chip ${state.cat === c ? 'on' : ''}" data-cat="${esc(c)}">${esc(shortCat(c))}<small>${cnt[c]}</small></button>`).join('');
 
   // Підкатегорії (вид виробу) — лише коли обрана категорія
   if (state.cat) {
-    const kinds = {}; filtered(true).forEach(it => { const k = it.pr['Вид виробу']; if (k) kinds[k] = (kinds[k] || 0) + 1; });
+    const kinds = {}; filtered(true).forEach(it => { const k = it.k; if (k) kinds[k] = (kinds[k] || 0) + 1; });
     const keys = Object.keys(kinds).sort((a, b) => kinds[b] - kinds[a]);
     $('#kinds').innerHTML = keys.length > 1 ? `<button class="chip ${state.kind ? '' : 'on'}" data-kind="">Усі види</button>` +
       keys.map(k => `<button class="chip ${state.kind === k ? 'on' : ''}" data-kind="${esc(k)}">${esc(k)}<small>${kinds[k]}</small></button>`).join('') : '';
@@ -264,21 +283,22 @@ function card(it) {
   return `<button class="card" data-id="${it.id}">
     <div class="pic">${it.img[0] ? `<img loading="lazy" src="${esc(it.img[0])}" alt="${esc(it.n)}">` : ''}
       <span class="badge ${it.a ? '' : 'no'}">${it.a ? 'В наявності' : 'Під замовлення'}</span></div>
-    <div class="body"><div class="sku">Арт. ${esc(it.sku)}</div><div class="name">${esc(it.n)}</div>${priceHtml(it, 'price')}</div>
+    <div class="body"><div class="sku">${esc(it.b)} · Арт. ${esc(it.sku)}</div><div class="name">${esc(it.n)}</div>${priceHtml(it, 'price')}</div>
   </button>`;
 }
 
 // Події
+$('#brands').addEventListener('click', e => { const b = e.target.closest('[data-brand]'); if (!b) return; state.brand = b.dataset.brand; state.cat = ''; state.kind = ''; state.shown = PAGE; render(); });
 $('#cats').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return; state.cat = b.dataset.cat; state.kind = ''; state.shown = PAGE; render(); });
 $('#kinds').addEventListener('click', e => { const b = e.target.closest('[data-kind]'); if (!b) return; state.kind = b.dataset.kind; state.shown = PAGE; render(); });
-let t; $('#q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value; if (state.q.trim()) { state.cat = ''; state.kind = ''; } state.shown = PAGE; render(); }, 180); });
+let t; $('#q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value; if (state.q.trim()) { state.brand = ''; state.cat = ''; state.kind = ''; } state.shown = PAGE; render(); }, 180); });
 $('#avail').addEventListener('change', e => { state.avail = e.target.checked; state.shown = PAGE; render(); });
 $('#sort').addEventListener('change', e => { state.sort = e.target.value; render(); });
 $('#moreBtn').addEventListener('click', () => { state.shown += PAGE; render(); });
 $('#grid').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) openProduct(c.dataset.id); });
 
 // Картка товару
-const MAIN_PARAMS = ['Вид виробу', 'Серія', 'Модель', 'Колір', 'Покриття', 'Матеріал', 'Матеріал виробу', 'Розміри виробу (ВхШхГ)', 'Ширина (мм)', 'Висота (мм)', 'Довжина (мм)', 'Тип монтажу', 'Гарантійний період (міс)', 'Країна бренду', 'Країна виробник'];
+const MAIN_PARAMS = ['Вид виробу', 'Тип виробу', 'Серія', 'Модель', 'Колір', 'Покриття', 'Поверхня', 'Матеріал', 'Матеріал виробу', 'Розміри виробу (ВхШхГ)', 'Габаритні розміри виробу (ШхГхВ), мм', 'Ширина (мм)', 'Висота (мм)', 'Довжина (мм)', 'Тип монтажу', 'Вид монтажу', 'Комплектація', 'Гарантійний період (міс)', 'Гарантія', 'Країна бренду', 'Країна реєстрації бренду', 'Країна виробник', 'Країна-виробник'];
 function openProduct(id, fromHash) {
   const it = DATA.items.find(x => x.id === id); if (!it) return;
   const keys = Object.keys(it.pr).sort((a, b) => { const ia = MAIN_PARAMS.indexOf(a), ib = MAIN_PARAMS.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
@@ -289,7 +309,7 @@ function openProduct(id, fromHash) {
       ${it.img.length > 1 ? `<div class="thumbs">${it.img.map((u, i) => `<button class="${i ? '' : 'on'}" data-src="${esc(u)}"><img loading="lazy" src="${esc(u)}" alt=""></button>`).join('')}</div>` : ''}
     </div>
     <div class="info">
-      <p class="eyebrow">KOER · ${esc(shortCat(it.c))}</p>
+      <p class="eyebrow">${esc(it.b)} · ${esc(it.c)}</p>
       <h2>${esc(it.n)}</h2>
       <div class="meta"><span class="badge ${it.a ? '' : 'no'}">${it.a ? 'В наявності' : 'Під замовлення'}</span><span>Артикул: <b style="color:#fff">${esc(it.sku)}</b></span></div>
       ${priceHtml(it, 'pprice')}
@@ -299,6 +319,7 @@ function openProduct(id, fromHash) {
         <a class="btn btn-ghost" href="https://t.me/SanRemoSalon" target="_blank" rel="noopener">Telegram</a>
       </div>
       <p class="hint">Назвіть менеджеру артикул <b>${esc(it.sku)}</b> — підкажемо ціну, наявність і термін доставки. <a href="#" id="copyMsg">Скопіювати повідомлення</a></p>
+      ${it.d ? `<p class="desc">${esc(it.d)}</p>` : ''}
       <table>${keys.map(k => `<tr><td>${esc(k)}</td><td>${esc(it.pr[k])}</td></tr>`).join('')}</table>
     </div>`;
   $('#pm').querySelectorAll('.thumbs button').forEach(b => b.onclick = () => {
@@ -322,14 +343,14 @@ addEventListener('popstate', () => { pushed = false; if (location.hash.startsWit
 function writeHash() {
   if (location.hash.startsWith('#p=')) return;
   const p = new URLSearchParams();
-  if (state.cat) p.set('cat', state.cat); if (state.kind) p.set('kind', state.kind);
+  if (state.brand) p.set('brand', state.brand); if (state.cat) p.set('cat', state.cat); if (state.kind) p.set('kind', state.kind);
   if (state.q) p.set('q', state.q); if (!state.avail) p.set('all', '1'); if (state.sort) p.set('sort', state.sort);
   const h = p.toString(); history.replaceState(null, '', h ? '#' + h : location.pathname);
 }
 function readHash() {
   if (location.hash.startsWith('#p=')) return;
   const p = new URLSearchParams(location.hash.slice(1));
-  state.cat = p.get('cat') || ''; state.kind = p.get('kind') || ''; state.q = p.get('q') || '';
+  state.brand = p.get('brand') || ''; state.cat = p.get('cat') || ''; state.kind = p.get('kind') || ''; state.q = p.get('q') || '';
   state.avail = !p.get('all'); state.sort = p.get('sort') || '';
   $('#q').value = state.q; $('#avail').checked = state.avail; $('#sort').value = state.sort;
 }

@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@300..600&family=Forum&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/night.webp">
-<link rel="stylesheet" href="v2.css?v=7">
+<link rel="stylesheet" href="v2.css?v=8">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -21,7 +21,7 @@
   <nav class="nav" id="nav" aria-label="Головне меню">
     <a href="#misto">Санремо</a>
     <a href="#salon">У салоні</a>
-    <a href="../catalog.html">Каталог KOER</a>
+    <a href="../catalog.html">Каталог</a>
     <a href="#pro-nas">Про нас</a>
     <a href="#brendy">Бренди</a>
     <a href="#kontakty">Контакти</a>
@@ -84,7 +84,7 @@
     <p class="lift">Усе для ванної кімнати, кухні, вітальні й тераси. Приходьте подивитися наживо: підкажемо, порівняємо і підберемо під ваш інтер'єр.</p>
   </div>
   <ul class="rows">
-    <li><a class="row" href="../catalog.html"><span class="row-name">Сантехніка <span class="tag">є каталог</span></span><span class="row-brands">Grohe, Hansgrohe, Villeroy &amp; Boch, Duravit, Geberit, Rea, KOER</span><span class="row-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>
+    <li><a class="row" href="../catalog.html"><span class="row-name">Сантехніка <span class="tag">є каталог</span></span><span class="row-brands">Grohe, Hansgrohe, Villeroy &amp; Boch, Duravit, Geberit, Rea, KOER, Qtap</span><span class="row-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>
     <li><a class="row" href="#kontakty"><span class="row-name">Керамічна плитка</span><span class="row-brands">Atlas Concorde, Porcelanosa, Marca Corona, Peronda, Ragno та ще близько ста фабрик</span><span class="row-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>
     <li><a class="row" href="#kontakty"><span class="row-name">Басейни та сауни</span><span class="row-brands">Jacuzzi, Appollo, Gruppo Treesse</span><span class="row-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>
     <li><a class="row" href="#kontakty"><span class="row-name">Ламінат</span><span class="row-brands">Quick-Step, Kaindl, Ter Hürne</span><span class="row-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>
@@ -95,11 +95,11 @@
 
 <section class="koer" aria-labelledby="koer-h">
   <div class="koer-head wrap">
-    <h2 id="koer-h">З каталогу KOER</h2>
+    <h2 id="koer-h">З нашого каталогу</h2>
     <a class="link-arrow" href="../catalog.html"><span id="koerCount">Увесь каталог</span>
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   </div>
-  <div class="strip" id="strip" tabindex="0" aria-label="Товари KOER, гортайте вбік"></div>
+  <div class="strip" id="strip" tabindex="0" aria-label="Товари KOER і Qtap, гортайте вбік"></div>
 </section>
 
 <section class="about" id="pro-nas">
@@ -137,6 +137,7 @@
     <li>Ravak</li>
     <li>Rea</li>
     <li>KOER</li>
+    <li>Qtap</li>
     <li>Atlas Concorde</li>
     <li>Porcelanosa</li>
     <li>Marca Corona</li>
@@ -249,15 +250,18 @@ if (drift.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(move); } }, {passive: true}); move();
 }
 
-// Real products from the KOER catalogue
+// Real products from the supplier catalogues (KOER, Qtap)
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-fetch('../data/koer.json').then(r => r.json()).then(d => {
-  const ok = d.items.filter(i => i.a && i.img.length);
-  const wants = [/^Душова (система|sistema|колона)/i, /^Змішувач для (раковини|умивальника)/i, /^Унітаз/i, /^Рушникосуш/i, /^Змішувач для кухні/i, /^Душов(а кабіна|і двері|ий куточок)/i, /^Змішувач для ванни/i, /^(Кухонна )?мийка/i, /^Верхній душ/i, /^Трап/i];
+Promise.allSettled(['../data/koer.json', '../data/qtap.json'].map(u => fetch(u, {cache: 'no-cache'}).then(r => { if (!r.ok) throw r.status; return r.json(); }))).then(res => {
+  const lists = res.filter(r => r.status === 'fulfilled').map(r => r.value.items.filter(i => i.a && i.img.length));
+  if (!lists.length) throw new Error('no data');
+  // Чергуємо бренди, щоб у стрічці були обидва
+  const ok = []; for (let i = 0; lists.some(l => i < l.length); i++) lists.forEach(l => { if (l[i]) ok.push(l[i]); });
+  const wants = [/^Душова (система|sistema|колона|стійка)/i, /^Змішувач для (раковини|умивальника)/i, /^Унітаз/i, /^Умивальник/i, /^Дзеркало/i, /^Рушникосуш/i, /^Змішувач для кухні/i, /^Душов(а кабіна|і двері|ий куточок)/i, /^Змішувач для ванни/i, /^(Кухонна )?мийка/i, /^Верхній душ/i, /^Трап/i];
   const pick = [], seen = new Set();
   for (let round = 0; round < 2 && pick.length < 12; round++) for (const re of wants) { const it = ok.find(i => re.test(i.n) && !seen.has(i.id)); if (it) { seen.add(it.id); pick.push(it); } }
   for (const it of ok) { if (pick.length >= 10) break; if (!seen.has(it.id)) { seen.add(it.id); pick.push(it); } }
-  $('#strip').innerHTML = pick.slice(0, 12).map(it => `<a class="item" href="../catalog.html#p=${encodeURIComponent(it.sku)}"><span class="ph"><img loading="lazy" src="${esc(it.img[0])}" alt=""></span><span class="tx"><span class="sku">Арт. ${esc(it.sku)}</span><span class="nm">${esc(it.n)}</span></span></a>`).join('');
+  $('#strip').innerHTML = pick.slice(0, 12).map(it => `<a class="item" href="../catalog.html#p=${encodeURIComponent(it.sku)}"><span class="ph"><img loading="lazy" src="${esc(it.img[0])}" alt=""></span><span class="tx"><span class="sku">${esc(it.b)} · Арт. ${esc(it.sku)}</span><span class="nm">${esc(it.n)}</span></span></a>`).join('');
   $('#koerCount').textContent = `Увесь каталог: ${ok.length} товарів у наявності`;
 }).catch(() => { $('#strip').outerHTML = '<p class="strip-empty">Каталог зараз не завантажився. <a href="../catalog.html">Відкрити сторінку каталогу</a> або зателефонуйте нам: (063) 844-17-94.</p>'; });
 </script>
