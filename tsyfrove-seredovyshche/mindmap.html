@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><title>Особисте цифрове середовище — ментальна карта</title>
+<style>
+html,body{margin:0;background:#f4f8fc}
+body{font-family:"DejaVu Sans",Arial,sans-serif;color:#1d2b3a}
+#stage{position:relative;width:2600px;height:1500px;overflow:hidden;background:linear-gradient(160deg,#ffffff 0%,#eaf3fb 100%)}
+svg{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;box-sizing:border-box;line-height:1.25}
+.root{width:400px;padding:30px 20px;text-align:center;border-radius:60px;background:#5b9bd5;color:#fff;font-size:40px;font-weight:bold;box-shadow:0 10px 30px rgba(46,117,182,.35)}
+.root small{display:block;font-size:18px;font-weight:normal;margin-top:8px;opacity:.9}
+.l1{width:330px;padding:16px;text-align:center;border-radius:18px;color:#fff;font-size:27px;font-weight:bold;background:var(--c);box-shadow:0 6px 18px color-mix(in srgb,var(--c) 40%,transparent)}
+.l1 small{display:block;font-size:16px;font-weight:normal;margin-top:4px}
+.l2{width:470px;padding:12px 16px;border-radius:14px;background:#fff;border:3px solid var(--c);box-shadow:0 3px 10px rgba(0,0,0,.06)}
+.l2 b{display:block;font-size:20px;color:var(--c);margin-bottom:6px}
+.chip{display:inline-block;margin:3px 4px 3px 0;padding:4px 10px;border-radius:20px;font-size:16px;background:color-mix(in srgb,var(--c) 14%,#fff);color:#1d2b3a}
+#title{position:absolute;top:28px;left:0;right:0;text-align:center;font-size:30px;font-weight:bold;color:#1f4e79}
+#sub{position:absolute;top:72px;left:0;right:0;text-align:center;font-size:18px;color:#5a6b7d}
+</style></head><body>
+<div id="stage"><svg id="links"></svg>
+<div id="title">Ментальна карта «Особисте цифрове середовище»</div>
+<div id="sub">Рущенко Даниїл Віталійович, група 123 А</div></div>
+<script>
+const MAP=[
+{side:"L",c:"#2e75b6",t:"🎓 Навчання",s:"платформи, курси, ресурси",k:[
+ ["Навчальні платформи",["Google Classroom","Moodle","Google Meet","Zoom"]],
+ ["Онлайн-курси",["Prometheus","Дія.Освіта","Coursera"]],
+ ["Ресурси та довідка",["YouTube (навчальні канали)","Вікіпедія","ChatGPT","Google Пошук"]],
+ ["Робота з документами",["Google Диск","Google Документи","Microsoft Word / Excel"]]]},
+{side:"L",c:"#c0392b",t:"🔐 Цифрова безпека",s:"паролі, антивіруси, 2FA",k:[
+ ["Паролі",["Google Password Manager","складні унікальні паролі"]],
+ ["Антивірусний захист",["Microsoft Defender","оновлення ОС і програм"]],
+ ["Двофакторна автентифікація",["Google Authenticator","SMS-коди","вхід через Дію"]],
+ ["Резервні копії",["Google Диск","Google Фото"]]]},
+{side:"R",c:"#27ae60",t:"💬 Комунікація",s:"пошта, месенджери, соцмережі",k:[
+ ["Електронна пошта",["Gmail","Outlook"]],
+ ["Месенджери",["Telegram","Viber","WhatsApp"]],
+ ["Соціальні мережі",["Instagram","TikTok","Facebook"]]]},
+{side:"R",c:"#8e44ad",t:"🚀 Професійний розвиток",s:"LinkedIn, курси, портфоліо",k:[
+ ["Кар'єрні платформи",["LinkedIn","Work.ua","Robota.ua"]],
+ ["Галузеві сервіси (транспорт)",["Google Maps / Waze","Укрзалізниця","Lardi-Trans"]],
+ ["Портфоліо",["Canva","Google Sites","Google Диск"]]]},
+{side:"R",c:"#e67e22",t:"🎮 Розваги",s:"музика, відео, ігри",k:[
+ ["Музика",["Spotify","YouTube Music"]],
+ ["Відео",["YouTube","Netflix","Megogo"]],
+ ["Ігри та спілкування",["Steam","Discord"]]]}];
+const stage=document.getElementById('stage'),svg=document.getElementById('links');
+const W=2600,H=1500,CX=W/2,CY=H/2+40,X1=430,X2=880,G2=14,G1=46;
+function el(cls,html,c){const d=document.createElement('div');d.className='node '+cls;d.innerHTML=html;if(c)d.style.setProperty('--c',c);stage.appendChild(d);return d}
+function place(d,cx,cy){d.style.left=(cx-d.offsetWidth/2)+'px';d.style.top=(cy-d.offsetHeight/2)+'px';d._cx=cx;d._cy=cy}
+function link(a,b,c,w,dir){const x1=a._cx+dir*a.offsetWidth/2,y1=a._cy,x2=b._cx-dir*b.offsetWidth/2,y2=b._cy,m=(x1+x2)/2;
+ const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',`M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2}`);
+ p.setAttribute('fill','none');p.setAttribute('stroke',c);p.setAttribute('stroke-width',w);p.setAttribute('stroke-linecap','round');svg.appendChild(p)}
+const root=el('root','Особисте цифрове<br>середовище<small>мої онлайн-інструменти</small>');place(root,CX,CY);
+for(const side of['L','R']){const dir=side=='L'?-1:1,br=MAP.filter(b=>b.side==side);
+ for(const b of br){b.n=el('l1',b.t+`<small>${b.s}</small>`,b.c);b.subs=b.k.map(([t,ex])=>el('l2',`<b>${t}</b>`+ex.map(e=>`<span class="chip">${e}</span>`).join(''),b.c))}
+ let tot=0;br.forEach((b,i)=>{if(i)tot+=G1;b.subs.forEach((s,j)=>{if(j)tot+=G2;tot+=s.offsetHeight})});
+ let y=CY-tot/2;
+ br.forEach((b,i)=>{if(i)y+=G1;b.subs.forEach((s,j)=>{if(j)y+=G2;place(s,CX+dir*X2,y+s.offsetHeight/2);y+=s.offsetHeight});
+  place(b.n,CX+dir*X1,(b.subs[0]._cy+b.subs.at(-1)._cy)/2);link(root,b.n,b.c,7,dir);b.subs.forEach(s=>link(b.n,s,b.c,3,dir))})}
+</script></body></html>
