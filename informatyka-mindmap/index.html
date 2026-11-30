@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Інформатика — розширена ментальна карта</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html,body{margin:0;padding:0;background:#0c1526;}
+  body{font-family:"DejaVu Sans","Segoe UI",Arial,sans-serif;color:#fff;}
+  #stage{position:relative;width:3000px;height:2000px;overflow:hidden;
+    background:radial-gradient(ellipse at 50% 45%,#1d3150 0%,#13213a 45%,#0b1424 100%);}
+  svg{position:absolute;inset:0;width:100%;height:100%;}
+  .node{position:absolute;box-sizing:border-box;text-align:center;line-height:1.2;}
+  .root{width:500px;padding:26px 20px;border:6px solid #ff6f7d;border-radius:14px;
+    font-size:56px;font-weight:bold;background:#16243d;box-shadow:0 0 40px rgba(255,111,125,.35);}
+  .root small{display:block;font-size:20px;font-weight:normal;color:#c9d4e6;margin-top:8px;}
+  .l1{width:340px;padding:16px 16px;border-radius:16px;font-size:26px;font-weight:bold;
+    border:3px solid var(--c);background:color-mix(in srgb,var(--c) 22%,#111c30);
+    box-shadow:0 0 22px color-mix(in srgb,var(--c) 40%,transparent);}
+  .l1 small{display:block;font-size:17px;font-weight:normal;color:#dbe3f0;margin-top:4px;}
+  .l2{width:290px;padding:12px 14px;border-radius:40px;font-size:21px;font-weight:bold;
+    border:3px solid var(--c);background:#121e33;}
+  .l3{width:380px;padding:9px 16px;border-radius:12px;text-align:left;
+    border:2px solid color-mix(in srgb,var(--c) 75%,transparent);
+    background:color-mix(in srgb,var(--c) 10%,#0f1a2d);}
+  .l3 b{display:block;font-size:19px;color:color-mix(in srgb,var(--c) 55%,#fff);}
+  .l3 span{display:block;font-size:15px;color:#c3cde0;margin-top:3px;}
+  #title{position:absolute;left:0;right:0;top:34px;text-align:center;font-size:30px;color:#e6ecf7;letter-spacing:.5px}
+  #legend{position:absolute;left:0;right:0;bottom:30px;text-align:center;font-size:17px;color:#9fb0cc}
+  #legend i{display:inline-block;width:14px;height:14px;border-radius:50%;margin:0 6px 0 22px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="links"></svg>
+  <div id="title">Ментальна карта «Інформатика»: 5 розділів · 13 підрозділів · 39 понять 3-го рівня</div>
+  <div id="legend"></div>
+</div>
+<script>
+const MAP = [
+ {side:"L", c:"#c77dff", t:"Апаратне та програмне<br>забезпечення", k:[
+   {t:"Апаратне<br>забезпечення", k:[
+     ["Процесор (CPU)","обчислення; ядра, тактова частота"],
+     ["Оперативна пам'ять (RAM)","тимчасово зберігає дані програм"],
+     ["Пристрої введення/виведення","клавіатура, миша, монітор, принтер"]]},
+   {t:"Програмне<br>забезпечення", k:[
+     ["Системне ПЗ","ОС (Windows, Linux, Android), драйвери"],
+     ["Прикладне ПЗ","текстові редактори, браузери, ігри"],
+     ["Інструментальне ПЗ","IDE, компілятори, налагоджувачі"]]},
+   {t:"Комп'ютерні<br>мережі", k:[
+     ["LAN / WAN","локальні та глобальні мережі"],
+     ["Топології мереж","зірка, шина, кільце, комірчаста"],
+     ["Протоколи IP / TCP","IP-адресація, TCP, HTTP, DNS"]]}]},
+ {side:"L", c:"#ff9a3c", t:"Інформація та дані", s:"(Теоретичні основи)", k:[
+   {t:"Властивості<br>інформації", k:[
+     ["Актуальність","відповідає поточному моменту часу"],
+     ["Достовірність","відображає реальний стан речей"],
+     ["Повнота","достатня для прийняття рішення"]]},
+   {t:"Одиниці<br>вимірювання", k:[
+     ["Біт","найменша одиниця: 0 або 1"],
+     ["Байт","1 байт = 8 біт"],
+     ["Кб / Мб / Гб","1 Кб = 1024 байти, 1 Мб = 1024 Кб"]]},
+   {t:"Системи<br>числення", k:[
+     ["Двійкова","цифри 0 і 1: 1010₂ = 10₁₀"],
+     ["Десяткова","цифри 0–9, повсякденний рахунок"],
+     ["Шістнадцяткова","0–9 та A–F: FF₁₆ = 255₁₀"]]},
+   {t:"Кодування<br>даних", k:[
+     ["ASCII / Unicode","кодування символів тексту, UTF-8"],
+     ["Кодування зображень","растр (пікселі, RGB) та вектор"],
+     ["Аудіокодеки","MP3, AAC, FLAC; дискретизація звуку"]]}]},
+ {side:"R", c:"#8ee04a", t:"Алгоритмізація та<br>програмування", k:[
+   {t:"Базові алгоритмічні<br>структури", k:[
+     ["Лінійні (слідування)","команди виконуються послідовно"],
+     ["Розгалуження","if / else — вибір дії за умовою"],
+     ["Цикли","for, while — повторення дій"]]},
+   {t:"Структури<br>даних", k:[
+     ["Масиви та списки","впорядковані набори елементів"],
+     ["Стеки та черги","принципи LIFO / FIFO"],
+     ["Дерева та графи","ієрархії та зв'язки між вузлами"]]},
+   {t:"Мови програмування<br>та парадигми", k:[
+     ["ООП","класи, об'єкти, успадкування"],
+     ["Функціональне","чисті функції, рекурсія"],
+     ["Python / C++ / JavaScript","популярні мови програмування"]]}]},
+ {side:"R", c:"#ff6b8a", t:"Математична логіка<br>та моделювання", k:[
+   {t:"Математична<br>логіка", k:[
+     ["Булева алгебра","значення: істина (1) / хиба (0)"],
+     ["Логічні операції","І (AND), АБО (OR), НЕ (NOT)"],
+     ["Таблиці істинності","усі комбінації значень висловлень"]]},
+   {t:"Моделювання", k:[
+     ["Математичні моделі","формули, рівняння, функції"],
+     ["Імітаційне моделювання","комп'ютерні симуляції процесів"],
+     ["Графічні моделі","схеми, графи, діаграми, креслення"]]}]},
+ {side:"R", c:"#4cb8ff", t:"Інформаційна безпека<br>та мережеві технології", s:"(Сучасна складова)", k:[
+   {t:"Хмарні<br>технології", k:[
+     ["SaaS / PaaS / IaaS","моделі надання хмарних послуг"],
+     ["Google Drive / AWS","приклади хмарних платформ"],
+     ["Хмарні сховища","доступ до файлів з будь-якого пристрою"]]},
+   {t:"Кібербезпека", k:[
+     ["Антивірусний захист","виявлення та видалення шкідливого ПЗ"],
+     ["Двофакторна автентифікація","пароль + одноразовий код"],
+     ["Шифрування","захист даних від стороннього доступу"]]}]}
+];
+
+const stage=document.getElementById('stage'), svg=document.getElementById('links');
+const W=3000,H=2000,CX=W/2,CY=H/2;
+const X={L1:440,L2:860,L3:1250}; // distance of node centre from CX
+const GAP3=12, GAP2=26, GAP1=56;
+function el(cls,html,c){const d=document.createElement('div');d.className='node '+cls;d.innerHTML=html;if(c)d.style.setProperty('--c',c);stage.appendChild(d);return d;}
+function place(d,cx,cy){d.style.left=(cx-d.offsetWidth/2)+'px';d.style.top=(cy-d.offsetHeight/2)+'px';d._cx=cx;d._cy=cy;}
+function link(a,b,c,w,dir){
+  const x1=a._cx+dir*a.offsetWidth/2, y1=a._cy, x2=b._cx-dir*b.offsetWidth/2, y2=b._cy, m=(x1+x2)/2;
+  const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+  p.setAttribute('d',`M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2}`);
+  p.setAttribute('fill','none');p.setAttribute('stroke',c);p.setAttribute('stroke-width',w);
+  p.setAttribute('stroke-linecap','round');p.setAttribute('opacity',.9);svg.appendChild(p);}
+
+const root=el('root','Інформатика<small>центральне поняття</small>');place(root,CX,CY);
+for(const side of ['L','R']){
+  const dir=side==='L'?-1:1, br=MAP.filter(b=>b.side===side);
+  // create all nodes first to measure heights
+  for(const b of br){b.n=el('l1',b.t+(b.s?`<small>${b.s}</small>`:''),b.c);
+    for(const s of b.k){s.n=el('l2',s.t,b.c);s.leaves=s.k.map(([t,d])=>el('l3',`<b>${t}</b><span>${d}</span>`,b.c));}}
+  let total=0;br.forEach((b,i)=>{if(i)total+=GAP1;b.k.forEach((s,j)=>{if(j)total+=GAP2;s.leaves.forEach((l,k)=>{if(k)total+=GAP3;total+=l.offsetHeight;});});});
+  let y=CY-total/2;
+  br.forEach((b,i)=>{if(i)y+=GAP1;
+    b.k.forEach((s,j)=>{if(j)y+=GAP2;
+      s.leaves.forEach((l,k)=>{if(k)y+=GAP3;place(l,CX+dir*X.L3,y+l.offsetHeight/2);y+=l.offsetHeight;});
+      place(s.n,CX+dir*X.L2,(s.leaves[0]._cy+s.leaves.at(-1)._cy)/2);});
+    place(b.n,CX+dir*X.L1,(b.k[0].n._cy+b.k.at(-1).n._cy)/2);
+    link(root,b.n,b.c,6,dir);
+    for(const s of b.k){link(b.n,s.n,b.c,4,dir);for(const l of s.leaves)link(s.n,l,b.c,2.2,dir);}
+  });
+}
+document.getElementById('legend').innerHTML='Рівні: центральне поняття → 1-й рівень (розділи) → 2-й рівень (підрозділи) → 3-й рівень (конкретизація)'+
+  MAP.map(b=>`<i style="background:${b.c}"></i>${b.t.replace('<br>',' ')}`).join('');
+// scale to viewport when viewed in a browser
+function fit(){const s=Math.min(1,innerWidth/W);stage.style.transformOrigin='0 0';stage.style.transform=`scale(${s})`;document.body.style.height=(H*s)+'px';}
+if(!window.__EXPORT){fit();addEventListener('resize',fit);}
+</script>
+</body>
+</html>
